@@ -22,13 +22,14 @@ An unofficial fan archive of **Jaffer Zaidi** and **Kaavish**: every song, what 
 - [Project files](#project-files)
 - [Keep it up to date](#keep-it-up-to-date)
 - [Sources](#sources)
+- [Developer](#developer)
 - [Rights and credits](#rights-and-credits)
 
 ## What is on the website
 
 | Section | What you will find |
 | --- | --- |
-| **Home** | Portrait, the name in Urdu and English, and strings that move with your pointer |
+| **Home** | Portrait and strings that move with your pointer |
 | **Now** | The next concert with a day count, and the newest uploads from the band's YouTube channel, fetched live |
 | **Story** | A biography and a timeline from 1998 to 2026 that slides sideways as you scroll |
 | **Songs** | 25 recordings with filters. Each opens a panel with the video, meaning, credits, cover and listening links |
@@ -226,7 +227,7 @@ The terminal prints a local address to open. `npm run build` writes the finished
 | `vite.config.js` | Build setup |
 | `public/` | Portrait, share image and icon |
 
-Built with [Vite](https://vite.dev/), [GSAP](https://gsap.com/) and [Lenis](https://github.com/darkroomengineering/lenis), and hosted on [Vercel](https://vercel.com/). Type: Anek Latin and Noto Nastaliq Urdu.
+Built with [Vite](https://vite.dev/), [GSAP](https://gsap.com/) and [Lenis](https://github.com/darkroomengineering/lenis), and hosted on [Vercel](https://vercel.com/). Type: Anek Latin, Alegreya Italic and Noto Nastaliq Urdu.
 
 ## Keep it up to date
 
@@ -254,6 +255,10 @@ Built with [Vite](https://vite.dev/), [GSAP](https://gsap.com/) and [Lenis](http
 - [Apple Music catalogue, release dates](https://music.apple.com/us/artist/kaavish/1510298307)
 
 *Gunkali* is dated 2008 by streaming services and 15 January 2010 by the press of the time. This archive follows the press.
+
+## Developer
+
+Developed by [**Binoy**](https://binoy2003.github.io/master_folio/).
 
 ## Rights and credits
 

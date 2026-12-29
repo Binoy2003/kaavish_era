@@ -6,6 +6,7 @@ import { feedItem, esc, bold, art, artSet } from './render.js';
 import { strings, tone, audio } from './strings.js';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true }); // phone address bars hiding must not make the page jump
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.body).getPropertyValue(n);
@@ -25,6 +26,13 @@ document.addEventListener('click', e => {
   to.tabIndex = -1; to.focus({ preventScroll: true });
 });
 
+/* ---------- things arrive as you reach them ---------- */
+const seen = reduced ? null : new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+  e.target.style.setProperty('--d', `${Math.min(i, 5) * 90}ms`); e.target.classList.add('in'); seen.unobserve(e.target);
+}), { rootMargin: '0px 0px -8% 0px', threshold: .05 });
+function reveal(els) { if (seen) els.forEach(el => { el.classList.add('rv'); seen.observe(el); }); }
+reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, main h2:not(.vh), .raag-h p, .intro, .sec-h p'));
+
 /* ---------- concerts: next and past sort themselves ---------- */
 const today = new Date().toLocaleDateString('en-CA');
 $$('#shows li').forEach(li => li.classList.toggle('up', li.dataset.iso >= today && !li.classList.contains('off')));
@@ -42,7 +50,7 @@ document.addEventListener('error', e => { const i = e.target; if (i.tagName === 
 
 /* ---------- live feed ---------- */
 fetch('/api/latest').then(r => r.ok ? r.json() : Promise.reject()).then(v => {
-  if (Array.isArray(v) && v.length) { $('#feed').innerHTML = v.map(feedItem).join(''); ScrollTrigger.refresh(); }
+  if (Array.isArray(v) && v.length) { $('#feed').innerHTML = v.map(feedItem).join(''); reveal($$('#feed li')); ScrollTrigger.refresh(); }
 }).catch(() => {}); // the built-in list stays
 
 /* ---------- colour of the hour ---------- */
@@ -59,8 +67,6 @@ if (!reduced) {
   gsap.from('.hero-txt > *', { opacity: 0, y: 36, duration: 1.2, stagger: .12, delay: .3, ease: 'power3.out' });
   const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.hero-pic img', { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: st });
-  gsap.to('.hero-ur', { xPercent: 14, ease: 'none', scrollTrigger: st });
-  gsap.from('.foot-ur', { yPercent: 25, opacity: .1, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'top 20%', scrub: true } });
   gsap.fromTo('.life figure img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.life-g', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
   // opening sentence lights up word by word
@@ -82,6 +88,10 @@ let ready = false;
 const play = (i, when = 0) => { tone(SA * notes[i][1], when); setTimeout(() => { hs.pluck(i, .4, 22); const b = keys.children[i]; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 260); }, when * 1000); };
 $$('button', keys).forEach((b, i) => b.addEventListener('click', () => { ready = true; play(i); }));
 harp.addEventListener('pointerdown', () => { audio(); ready = true; });
+harp.addEventListener('click', e => { // a tap plays the nearest string; phones only allow sound once a tap ends
+  if (e.target.closest('button')) return;
+  const r = harp.getBoundingClientRect(); audio(); ready = true; play(Math.max(0, Math.min(5, Math.floor((e.clientY - r.top) / r.height * 6))));
+});
 harp.addEventListener('pointermove', e => hs.cross(e, i => { if (ready) tone(SA * notes[i][1]); }));
 harp.addEventListener('pointerleave', hs.reset); harp.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hs.reset(); });
 if (matchMedia('(hover: hover)').matches) $('#raag-note').textContent = 'Click the strings once to turn the sound on. It is made in your browser: the raag itself, not a recording by the band.';
