@@ -39,6 +39,7 @@ An unofficial fan archive of **Jaffer Zaidi** and **Kaavish**: every song, what 
 | **Life** | Family, roots, marriage, working habits and awards |
 | **Live** | Concerts, past and upcoming, sorted by date automatically |
 | **Films** | Concert films and documentaries |
+| **Faasle** | The band's own studio version (2023), sung by Jaffer Zaidi alone. The full song plays on the page through YouTube's player, with a play button, a seek bar and strings that move with it |
 
 Songs on Spotify can also be played in a small corner player that stays open while you browse. Without a Spotify login it usually plays a short preview.
 

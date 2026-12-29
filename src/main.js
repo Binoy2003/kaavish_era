@@ -31,7 +31,7 @@ const seen = reduced ? null : new IntersectionObserver(es => es.filter(e => e.is
   e.target.style.setProperty('--d', `${Math.min(i, 5) * 90}ms`); e.target.classList.add('in'); seen.unobserve(e.target);
 }), { rootMargin: '0px 0px -8% 0px', threshold: .05 });
 function reveal(els) { if (seen) els.forEach(el => { el.classList.add('rv'); seen.observe(el); }); }
-reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, main h2:not(.vh), .raag-h p, .intro, .sec-h p'));
+reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, main h2:not(.vh), .raag-h p, .intro, .sec-h p, .solo-p'));
 
 /* ---------- concerts: next and past sort themselves ---------- */
 const today = new Date().toLocaleDateString('en-CA');
@@ -131,9 +131,9 @@ function songHTML(s) {
   <h3>Credits</h3><dl class="cred">${Object.entries(s.cr).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="sh-nav"><a href="#song/${p.id}">Newer: ${p.t}</a><a href="#song/${n.id}">Older: ${n.t}</a></div>`;
 }
-let opener, title = document.title;
+let opener, title = document.title, soloPause = () => {}; // set once the Faasle player exists
 function open(html) {
-  body.innerHTML = bold(html); body.scrollTop = 0;
+  soloPause(); body.innerHTML = bold(html); body.scrollTop = 0;
   if (!dlg.open) { opener = document.activeElement; dlg.showModal(); lenis?.stop(); document.body.classList.add('locked'); }
   $('[data-close]', body).focus({ preventScroll: true });
 }
@@ -154,9 +154,49 @@ document.addEventListener('click', e => {
   e.preventDefault(); open(`${bar}${frame(v.dataset.video, v.dataset.title)}<h2 id="sh-t" style="margin-top:1.6rem">${esc(v.dataset.title.replace(/^Kaavish - /, ''))}</h2><div class="acts">${out(v.href, 'Open on YouTube')}</div>`);
 });
 
+let ctl, loading; // Spotify
+/* ---------- Faasle: the whole song, played by YouTube's own player ---------- */
+const solo = (() => {
+  const ID = 'JqLFnz7C_Io', box = $('#solo-v'), btn = $('#solo-play'), rng = $('#solo-r'), msg = $('#solo-m'), sec = $('#faasle');
+  const ss = strings($('#solo-s'), { ys: [.14, .32, .5, .68, .86], colour: () => '#d79b86', alpha: .4, reduced });
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let yt, asked = false, want = false, drag = false, tick, beat = 0, slow;
+  const show = t => { const d = +rng.max; rng.value = t; rng.style.setProperty('--p', `${t / d * 100}%`); rng.setAttribute('aria-valuetext', `${mmss(t)} of ${mmss(d)}`); $('#solo-now').textContent = mmss(t); };
+  const fail = () => { clearTimeout(slow); want = false; msg.textContent = 'The player did not load. Use the play button on the video, or check your connection.'; };
+  function state(e) {
+    const on = e.data === 1 || e.data === 3; clearInterval(tick);
+    sec.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? 'Pause Faasle' : 'Play Faasle');
+    if (e.data === 1) {
+      clearTimeout(slow); msg.textContent = ''; ctl?.pause();
+      const d = Math.floor(yt.getDuration()); if (d) { rng.max = d; $('#solo-len').textContent = mmss(d); }
+      tick = setInterval(() => { if (!drag) show(yt.getCurrentTime()); if (beat++ % 2 === 0) ss.pluck((beat >> 1) % 5, .2 + Math.random() * .6, 5 + Math.random() * 7); }, 300);
+    }
+    if (e.data === 0) show(0);
+  }
+  function load() {
+    if (asked) return; asked = true;
+    box.innerHTML = `<iframe class="vid" src="https://www.youtube-nocookie.com/embed/${ID}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}" title="Faasle, studio version, by Kaavish" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    window.onYouTubeIframeAPIReady = () => new YT.Player($('iframe', box), { events: { onReady: e => { yt = e.target; if (want) start(); }, onStateChange: state, onError: fail } });
+    const s = Object.assign(document.createElement('script'), { src: 'https://www.youtube.com/iframe_api', async: true, onerror: fail }); document.head.append(s);
+  }
+  function start() {
+    want = true; clearTimeout(slow); msg.textContent = yt ? '' : 'Loading the song';
+    // some phones only start sound from a tap on the video itself
+    slow = setTimeout(() => { if (!sec.classList.contains('playing')) msg.textContent = 'Tap the video to start the sound.'; }, 5000);
+    if (yt) yt.playVideo(); else load();
+  }
+  const pause = () => { want = false; clearTimeout(slow); yt?.pauseVideo(); };
+  btn.addEventListener('click', () => sec.classList.contains('playing') ? pause() : start());
+  rng.addEventListener('input', () => { drag = true; show(+rng.value); });
+  rng.addEventListener('change', () => { drag = false; yt?.seekTo(+rng.value, true); if (!yt) show(0); });
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { load(); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sec);
+  return { pause };
+})();
+soloPause = solo.pause;
+
 /* ---------- Spotify player that stays while you browse ---------- */
-let ctl, loading;
 function dock(id) {
+  solo.pause();
   $('#dock').hidden = false; const uri = `spotify:track:${id}`;
   if (ctl) { ctl.loadUri(uri); ctl.play(); return; }
   if (loading) { loading = uri; return; }
