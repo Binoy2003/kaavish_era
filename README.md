@@ -2,6 +2,8 @@
 
 An unofficial fan archive of Jaffer Zaidi and Kaavish: 25 recordings with meanings and credits, the story since 1998, concerts, films, and a playable raag Gunkali.
 
+Live: https://kaavish-era.vercel.app
+
 ## Run it
 
 ```
