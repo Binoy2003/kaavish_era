@@ -1,8 +1,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { songs, shows } from './data.js';
-import { feedItem, esc } from './render.js';
+import { songs, shows, coverOf } from './data.js';
+import { feedItem, esc, bold, art, artSet } from './render.js';
 import { strings, tone, audio } from './strings.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,6 +36,10 @@ if (next) {
   box.hidden = false;
 }
 
+/* a video without an HD still gets the best one YouTube has */
+document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('/maxresdefault') && i.naturalWidth < 200) i.src = i.src.replace('maxresdefault', 'hqdefault'); }, true);
+document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.src.includes('/maxresdefault')) i.src = i.src.replace('maxresdefault', 'hqdefault'); }, true);
+
 /* ---------- live feed ---------- */
 fetch('/api/latest').then(r => r.ok ? r.json() : Promise.reject()).then(v => {
   if (Array.isArray(v) && v.length) { $('#feed').innerHTML = v.map(feedItem).join(''); ScrollTrigger.refresh(); }
@@ -60,7 +64,7 @@ if (!reduced) {
   gsap.fromTo('.life figure img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.life-g', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
   // opening sentence lights up word by word
-  const lead = $('#lead'); lead.innerHTML = lead.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  const lead = $('#lead'); lead.innerHTML = lead.textContent.split(' ').map(w => `<span>${bold(w)}</span>`).join(' ');
   gsap.fromTo('#lead span', { opacity: .28 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 48%', scrub: true } });
 }
 // the years slide sideways on wide screens
@@ -94,7 +98,7 @@ $$('.filters button').forEach(b => b.addEventListener('click', () => {
 if (matchMedia('(hover: hover)').matches && !reduced) {
   const pk = $('#peek'), mx = gsap.quickTo(pk, 'x', { duration: .6, ease: 'power3' }), my = gsap.quickTo(pk, 'y', { duration: .6, ease: 'power3' });
   const list = $('#list');
-  list.addEventListener('pointermove', e => { mx(Math.min(e.clientX + 28, innerWidth - 300)); my(Math.min(e.clientY + 24, innerHeight - 180)); });
+  list.addEventListener('pointermove', e => { mx(Math.min(e.clientX + 28, innerWidth - 300)); my(Math.min(e.clientY + 24, innerHeight - 290)); });
   list.addEventListener('pointerover', e => { const a = e.target.closest('.song'); if (a) { if (pk.getAttribute('src') !== a.dataset.thumb) pk.src = a.dataset.thumb; gsap.to(pk, { opacity: 1, duration: .3 }); } });
   const hide = () => gsap.to(pk, { opacity: 0, duration: .25 });
   list.addEventListener('pointerleave', hide); addEventListener('scroll', hide, { passive: true });
@@ -107,17 +111,19 @@ const bar = '<div class="sh-bar"><span></span><button type="button" data-close>C
 const order = $$('#list .song').map(a => a.hash.slice(6));
 const out = (u, t, c = 'lnk') => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${t}</a>`;
 function songHTML(s) {
+  const c = coverOf(s);
   const i = order.indexOf(s.id), at = d => songs.find(x => x.id === order[(i + d + order.length) % order.length]), p = at(-1), n = at(1);
   const ly = s.sp ? out(`https://open.spotify.com/track/${s.sp}`, 'Lyrics on Spotify') : out(`https://www.google.com/search?q=${encodeURIComponent(`Kaavish ${s.t} lyrics`)}`, 'Search for the lyrics');
   return `${bar}${frame(s.yt, s.t)}<p class="ur" lang="ur" dir="rtl">${s.ur}</p><h2 id="sh-t">${s.t}</h2><p class="en">${s.en}. ${s.date}.</p>
   <div class="acts">${s.sp ? `<button class="btn" type="button" data-play="${s.sp}">Play in the corner</button>` : ''}${ly}${s.ap ? out(s.ap, 'Apple Music') : ''}${out(`https://www.youtube.com/watch?v=${s.yt}`, 'YouTube')}</div>
   <h3>${s.thin ? 'What we know' : 'What it is about'}</h3><p class="mean">${s.m}</p>${s.note ? `<h3>Release</h3><p>${s.note}</p>` : ''}
+  ${c ? `<h3>Cover</h3><a class="sh-cov" href="${art(c, 3000)}" target="_blank" rel="noopener"><img src="${art(c, 800)}" srcset="${artSet(c)}" sizes="(max-width: 700px) 90vw, 380px" width="800" height="800" alt="Cover of ${c.t}"><span>Open full size, ${c.px} × ${c.px}</span></a>` : ''}
   <h3>Credits</h3><dl class="cred">${Object.entries(s.cr).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="sh-nav"><a href="#song/${p.id}">Newer: ${p.t}</a><a href="#song/${n.id}">Older: ${n.t}</a></div>`;
 }
 let opener, title = document.title;
 function open(html) {
-  body.innerHTML = html; body.scrollTop = 0;
+  body.innerHTML = bold(html); body.scrollTop = 0;
   if (!dlg.open) { opener = document.activeElement; dlg.showModal(); lenis?.stop(); document.body.classList.add('locked'); }
   $('[data-close]', body).focus({ preventScroll: true });
 }

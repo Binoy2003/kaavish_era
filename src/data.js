@@ -120,7 +120,7 @@ export const films = [
   ['_c7R-PEUcsw', 'Beginning of a New Chapter', 'Lahore documentary'],
   ['paI0wPSw2QI', 'Live in Concert: Karachi', 'Documentary, 2025'],
   ['Ab-elk2fPMI', 'Raat yun dil main teri', 'Singing Nayyara Noor, 2024'],
-  ['KI0MXj_NOII', 'Unplugged at AAG Radio One', 'From the early years'],
+  ['dFmC3WfblME', 'The World of Kaavish: Lahore', '2025'],
 ];
 
 // Shown until the live feed answers, and if it ever fails
@@ -148,3 +148,21 @@ export const sources = [
   ['Wikipedia: Nayyara Noor', 'https://en.wikipedia.org/wiki/Nayyara_Noor'],
   ['Apple Music catalogue, release dates', 'https://music.apple.com/us/artist/kaavish/1510298307'],
 ];
+
+// Official release covers, served by Apple Music. px = size of the original artwork.
+const A = 'https://is1-ssl.mzstatic.com/image/thumb/';
+export const covers = [
+  { k: 'intezaar', t: 'Intezaar', y: 2026, px: 1400, u: A + 'Music221/v4/a9/75/5f/a9755f09-12fd-380f-b6cb-bed8ec97d6fd/823000331093.png' },
+  { k: 'rung', t: 'Rung', y: 2025, px: 3000, u: A + 'Music211/v4/df/88/0f/df880f74-dfdc-0f09-77cf-193f6b6bc576/199199067748.jpg' },
+  { k: 'o-yaara', t: 'O Yaara', y: 2024, px: 3000, u: A + 'Music211/v4/08/5c/5b/085c5bec-334d-8ca1-8cf9-fe03e1834699/085365609075.jpg' },
+  { k: 'tairay-naam', t: 'Tairay Naam', y: 2024, px: 3000, u: A + 'Music221/v4/0c/4a/42/0c4a4213-c5e9-1640-e0ef-f741569826bb/198595977637.jpg' },
+  { k: 'faasle', t: 'Faasle, studio version', y: 2023, px: 3000, u: A + 'Music211/v4/01/01/d6/0101d6a6-37df-bc29-23c5-41e4cf22b46b/197876722737.jpg' },
+  { k: 'tere-pyaar-main', t: 'Tere Pyaar Main, video version', y: 2021, px: 3000, u: A + 'Music211/v4/51/2a/55/512a5592-b9d5-bc75-2c3e-b195df2edac4/195939336761.jpg' },
+  { k: 'baat-unkahi', t: 'Baat Unkahi', y: 2020, px: 3000, u: A + 'Music221/v4/be/f3/e9/bef3e99f-f37d-200d-d0b2-398234741dd1/195541812554.jpg' },
+  { k: 'nindiya-re', t: 'Nindiya Re, studio version', y: 2020, px: 3000, u: A + 'Music211/v4/15/de/f8/15def848-1a91-b8e1-91d1-9138f418d913/195267772750.jpg' },
+  { k: 'neun-la-leya', t: 'Neun La Leya', y: 2015, px: 3000, u: A + 'Music211/v4/11/92/c7/1192c749-1ec1-9387-0fba-9c45be63037d/7316476429522.jpg' },
+  { k: 'dareecha', t: 'Dareecha', y: 2011, px: 3000, u: A + 'Music221/v4/71/5d/36/715d36c4-8e2b-525d-cd5d-e963a1575954/195335957454.jpg' },
+  { k: 'Gunkali', t: 'Gunkali, album', y: 2010, px: 1600, u: A + 'Music125/v4/2c/b1/ed/2cb1ed46-6c05-6b4c-b372-8a57fb957bd4/859748851470_cover.jpg', href: 'https://open.spotify.com/album/1lCyYMOz15QK4vhcUxHxEW' },
+  { k: 'Dastoor', t: 'Dastoor, EP', y: 2009, px: 3000, u: A + 'Music221/v4/ae/35/76/ae357697-8e66-d14a-eb26-e30e751f97ec/195541029525.jpg', href: 'https://music.apple.com/us/album/dastoor-ep/1771244675' },
+];
+export const coverOf = s => covers.find(c => c.k === s.id) || covers.find(c => c.k === s.g);
