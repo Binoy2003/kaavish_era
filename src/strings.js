@@ -29,14 +29,20 @@ export function strings(canvas, { ys, colour, alpha = .55, reduced, react = true
   return { pluck, cross, redraw: () => { if (!raf) draw(0); }, reset: () => last = null };
 }
 
-let ac, out;
+let ac, out, live = new Set();
+export function silence() { // fades out at once, whatever is still ringing
+  if (!ac) return; const g = out.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .06);
+  live.forEach(s => s.stop(t + .08)); live.clear();
+}
 export function audio() {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even with the ring switch on silent
   if (!ac) { ac = new AudioContext(); out = ac.createGain(); out.gain.value = .5; const c = ac.createDynamicsCompressor(); out.connect(c).connect(ac.destination); }
-  if (ac.state === 'suspended') ac.resume();
+  if (ac.state !== 'running') ac.resume();
+  out.gain.cancelScheduledValues(ac.currentTime); out.gain.setValueAtTime(.5, ac.currentTime);
   return ac;
 }
 const cache = new Map();
-export function tone(freq, when = 0) {   // Karplus-Strong: a burst of noise in a decaying loop
+export function tone(freq) {   // Karplus-Strong: a burst of noise in a decaying loop
   audio(); const sr = ac.sampleRate;
   if (!cache.has(freq)) {
     const n = Math.round(sr / freq), len = sr * 3, b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
@@ -45,5 +51,5 @@ export function tone(freq, when = 0) {   // Karplus-Strong: a burst of noise in 
     for (let i = 0; i < 2000; i++) d[len - 1 - i] *= i / 2000;
     cache.set(freq, b);
   }
-  const s = ac.createBufferSource(); s.buffer = cache.get(freq); s.connect(out); s.start(ac.currentTime + when);
+  const s = ac.createBufferSource(); s.buffer = cache.get(freq); s.connect(out); live.add(s); s.onended = () => live.delete(s); s.start();
 }

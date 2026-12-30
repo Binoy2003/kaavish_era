@@ -3,13 +3,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { songs, shows, coverOf } from './data.js';
 import { feedItem, esc, bold, art, artSet } from './render.js';
-import { strings, tone, audio } from './strings.js';
+import { strings, tone, audio, silence } from './strings.js';
+import { crowd } from './crowd.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true }); // phone address bars hiding must not make the page jump
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.body).getPropertyValue(n);
+
+let soloPause = () => {}; // set once the Faasle player exists
 
 /* ---------- smooth scroll ---------- */
 let lenis;
@@ -38,9 +41,10 @@ if (!reduced) $$('main h2:not(.vh), .hero h1').forEach(h => { // headings rise w
     x.data.split(/(\s+)/).forEach(w => { if (!w.trim()) return f.append(w); const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.textContent = w; i.style.setProperty('--i', n++); o.append(i); f.append(o); });
     x.replaceWith(f);
   });
+  $$('.kv', h).forEach(k => { const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.style.setProperty('--i', n++); k.replaceWith(o); i.append(k); o.append(i); });
   h.classList.add('rise'); seen.observe(h);
 });
-reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, .list li, .cs tbody tr, .raag-h p, .intro, .sec-h p, .solo-p, .solo-v, .solo-c, .out'));
+reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, .list li, .cs tbody tr, .raag-h p, .intro, .sec-h p, .solo-p, .solo-v, .solo-c, .out, .book-p, .book-n'));
 
 /* ---------- cards lean and catch the light under the pointer ---------- */
 if (matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', e => {
@@ -112,18 +116,25 @@ const SA = 146.83, notes = [['Sa', 1], ['Re', 16 / 15], ['Ma', 4 / 3], ['Pa', 3 
 const harp = $('#harp'), keys = $('#keys');
 keys.innerHTML = notes.map(([n]) => `<button type="button">${n}${/Re|Dha/.test(n) ? ' ♭' : ''}</button>`).join('');
 const hs = strings($('canvas', harp), { ys: notes.map((_, i) => (i + .5) / 6), colour: () => css('--fg'), alpha: .5, reduced, react: false });
-let ready = false;
-const play = (i, when = 0) => { tone(SA * notes[i][1], when); setTimeout(() => { hs.pluck(i, .4, 22); const b = keys.children[i]; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 260); }, when * 1000); };
-$$('button', keys).forEach((b, i) => b.addEventListener('click', () => { ready = true; play(i); }));
-harp.addEventListener('pointerdown', () => { audio(); ready = true; });
-harp.addEventListener('click', e => { // a tap plays the nearest string; phones only allow sound once a tap ends
-  if (e.target.closest('button')) return;
-  const r = harp.getBoundingClientRect(); audio(); ready = true; play(Math.max(0, Math.min(5, Math.floor((e.clientY - r.top) / r.height * 6))));
+let sound = false, inView = false, step = 0, timer;
+const btnS = $('#sound'), seq = [5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5];
+const play = i => { tone(SA * notes[i][1]); hs.pluck(i, .4, 22); const b = keys.children[i]; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 260); };
+const scale = () => { clearTimeout(timer); if (!sound || !inView) return; play(seq[step]); step = (step + 1) % 12; timer = setTimeout(scale, step === 0 ? 1500 : step === 6 ? 700 : 420); };
+function setSound(on, run = false) { // one switch for everything that makes a note here
+  sound = on; btnS.setAttribute('aria-pressed', on); $('span', btnS).textContent = on ? 'Turn sound off' : 'Turn sound on'; harp.classList.toggle('live', on);
+  clearTimeout(timer); if (on) { audio(); soloPause(); if (run) { step = 0; scale(); } } else silence();
+}
+btnS.setAttribute('aria-pressed', 'false');
+btnS.addEventListener('click', () => setSound(!sound, true));
+$$('button', keys).forEach((b, i) => b.addEventListener('click', () => { if (!sound) setSound(true); play(i); }));
+harp.addEventListener('click', e => { // a tap plays the nearest string
+  if (!sound || e.target.closest('button')) return;
+  const r = harp.getBoundingClientRect(); play(Math.max(0, Math.min(5, Math.floor((e.clientY - r.top) / r.height * 6))));
 });
-harp.addEventListener('pointermove', e => hs.cross(e, i => { if (ready) tone(SA * notes[i][1]); }));
+harp.addEventListener('pointermove', e => hs.cross(e, i => { if (sound) tone(SA * notes[i][1]); }));
 harp.addEventListener('pointerleave', hs.reset); harp.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hs.reset(); });
-if (matchMedia('(hover: hover)').matches) $('#raag-note').textContent = 'Click the strings once to turn the sound on. It is made in your browser: the raag itself, not a recording by the band.';
-$('#phrase').addEventListener('click', e => { ready = true; const seq = [5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5]; seq.forEach((n, k) => play(n, k * .42 + (k > 5 ? .3 : 0))); e.target.disabled = true; setTimeout(() => e.target.disabled = false, 5600); });
+new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (!inView && sound) setSound(false); }).observe($('#raag')); // leaving the section ends it
+document.addEventListener('visibilitychange', () => { if (document.hidden && sound) setSound(false); });
 document.body.addEventListener('transitionend', e => { if (e.target === document.body) hs.redraw(); });
 
 /* ---------- song list ---------- */
@@ -159,9 +170,9 @@ function songHTML(s) {
   <h3>Credits</h3><dl class="cred">${Object.entries(s.cr).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <div class="sh-nav"><a href="#song/${p.id}">Newer: ${p.t}</a><a href="#song/${n.id}">Older: ${n.t}</a></div>`;
 }
-let opener, title = document.title, soloPause = () => {}; // set once the Faasle player exists
+let opener, title = document.title;
 function open(html) {
-  soloPause(); body.innerHTML = bold(html); body.scrollTop = 0;
+  soloPause(); if (sound) setSound(false); body.innerHTML = bold(html); body.scrollTop = 0;
   if (!dlg.open) { opener = document.activeElement; dlg.showModal(); lenis?.stop(); document.body.classList.add('locked'); }
   $('[data-close]', body).focus({ preventScroll: true });
 }
@@ -195,7 +206,7 @@ const solo = (() => {
     const on = e.data === 1 || e.data === 3; clearInterval(tick);
     sec.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? 'Pause Faasle' : 'Play Faasle');
     if (e.data === 1) {
-      clearTimeout(slow); msg.textContent = ''; ctl?.pause();
+      clearTimeout(slow); msg.textContent = ''; ctl?.pause(); if (sound) setSound(false);
       const d = Math.floor(yt.getDuration()); if (d) { rng.max = d; $('#solo-len').textContent = mmss(d); }
       tick = setInterval(() => { if (!drag) show(yt.getCurrentTime()); if (beat++ % 2 === 0) ss.pluck((beat >> 1) % 5, .2 + Math.random() * .6, 5 + Math.random() * 7); }, 300);
     }
@@ -224,7 +235,7 @@ soloPause = solo.pause;
 
 /* ---------- Spotify player that stays while you browse ---------- */
 function dock(id) {
-  solo.pause();
+  solo.pause(); if (sound) setSound(false);
   $('#dock').hidden = false; const uri = `spotify:track:${id}`;
   if (ctl) { ctl.loadUri(uri); ctl.play(); return; }
   if (loading) { loading = uri; return; }
@@ -235,5 +246,33 @@ function dock(id) {
   document.head.append(Object.assign(document.createElement('script'), { src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
 }
 $('#dock-x').addEventListener('click', () => { ctl?.pause(); $('#dock').hidden = true; });
+
+/* ---------- booking: writes the email, the visitor sends it ---------- */
+{
+  const f = $('#book-f'), to = { local: ['Adil Awan', 'adil@tdf.com.pk', 'Concert in Pakistan'], abroad: ['Alena Peerzada', 'alenapeerzada@gmail.com', 'International concert'], brand: ['Ovais Suhail', 'movais@gmail.com', 'Brand collaboration'] };
+  const note = $('#bk-s'), first = note.textContent;
+  f.date.min = today;
+  const fill = () => {
+    const v = Object.fromEntries(new FormData(f)), [who, mail, what] = to[v.kind], t = k => (v[k] || '').trim();
+    const day = v.date ? new Date(v.date + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const su = `Kaavish: ${what}${t('city') ? `, ${t('city')}` : ''}${day ? `, ${day}` : ''}`;
+    const rows = [['Type', what], ['City', t('city')], ['Date', day], ['Venue and audience', t('venue')]].filter(r => r[1]).map(r => r.join(': ')).join('\r\n');
+    const text = [`Dear ${who},`, 'I would like to work with Kaavish.', rows, t('more'), `Regards${t('name') ? `,\r\n${t('name')}` : ''}`].filter(Boolean).join('\r\n\r\n');
+    const q = encodeURIComponent;
+    $('#bk-mail').href = `mailto:${mail}?subject=${q(su)}&body=${q(text)}`;
+    $('#bk-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${q(mail)}&su=${q(su)}&body=${q(text)}`;
+    $('#tk-c').textContent = t('city') || 'Your city'; $('#tk-d').textContent = day || 'Your date'; $('#tk-to').textContent = who;
+    return mail;
+  };
+  f.addEventListener('input', fill); f.addEventListener('submit', e => { e.preventDefault(); $('#bk-mail').click(); }); fill();
+  let sea; new IntersectionObserver(([e], o) => { if (e.isIntersecting) { sea = crowd($('#crowd'), reduced); o.disconnect(); } }, { rootMargin: '500px 0px' }).observe($('#book'));
+  $$('[name=kind]', f).forEach(r => r.addEventListener('change', () => { note.textContent = first; sea?.wave(); if (!reduced) gsap.fromTo('.tk', { rotateY: 0 }, { rotateY: 360, duration: 1.3, ease: 'power3.inOut' }); }));
+  $('#bk-mail').addEventListener('click', () => { sea?.wave(); note.textContent = `If no mail app opened, use Gmail or write to ${fill()}.`; });
+  $('#bk-copy').addEventListener('click', async () => { const m = fill(); try { await navigator.clipboard.writeText(m); note.textContent = `Copied ${m}`; } catch { note.textContent = `Write to ${m}`; } });
+  if (!reduced) {
+    gsap.fromTo('.tk-w', { rotateY: -58, rotateX: 22, y: 70 }, { rotateY: 14, rotateX: -4, y: 0, ease: 'none', scrollTrigger: { trigger: '.book-g', start: 'top bottom', end: 'top 10%', scrub: .6 } });
+    gsap.matchMedia().add('(min-width: 900px)', () => { gsap.fromTo('.book-f', { rotateX: 26, y: 120, transformPerspective: 1300, transformOrigin: '50% 100%' }, { rotateX: 0, y: 0, ease: 'none', scrollTrigger: { trigger: '.book-g', start: 'top bottom', end: 'top 25%', scrub: .6 } }); });
+  }
+}
 
 document.fonts.ready.then(() => ScrollTrigger.refresh());

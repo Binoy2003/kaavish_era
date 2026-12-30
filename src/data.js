@@ -133,6 +133,7 @@ export const latestFallback = [
 
 export const sources = [
   ['Kaavish, official website', 'https://www.kaavish.com/'],
+  ['Kaavish, contact page', 'https://www.kaavish.com/contact'],
   ['Kaavish on YouTube, video credits', 'https://www.youtube.com/kaavish'],
   ['The News, “The triumphant ways of Jaffer Zaidi”, 2017', 'https://www.thenews.com.pk/magazine/instep-today/224568-The-triumphant-ways-of-Jaffer-Zaidi'],
   ['Instep, review of Gunkali, 2010', 'https://jang.com.pk/thenews/feb2010-weekly/nos-14-02-2010/instep/article1.htm'],

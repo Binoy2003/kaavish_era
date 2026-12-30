@@ -37,7 +37,7 @@
 <header class="top">
   <a class="brand" href="#top">Kaavish Era <span lang="ur">کاوش</span></a>
   <nav aria-label="Main">
-    <a href="#story">Story</a><a href="#songs">Songs</a><a href="#raag">Raag</a><a href="#life">Life</a><a href="#live">Live</a><a href="#films">Films</a>
+    <a href="#story">Story</a><a href="#songs">Songs</a><a href="#raag">Raag</a><a href="#life">Life</a><a href="#live">Live</a><a href="#films">Films</a><a href="#book">Book</a>
   </nav>
   <i class="progress" aria-hidden="true"></i>
 </header>
@@ -90,10 +90,10 @@
   <section class="raag" id="raag" data-phase="dawn">
     <div class="wrap raag-h">
       <h2>Gunkali <span lang="ur" dir="rtl">گن کلی</span></h2>
-      <p>The debut album is named after a raag for the first light of morning. It uses only five notes, and two of them are flattened, which gives it the ache you hear all over the band’s music. Run your pointer down the strings, or tap them, to play it.</p>
+      <p>The debut album is named after a raag for the first light of morning. It uses only five notes, and two of them are flattened, which gives it the ache you hear all over the band’s music. Turn the sound on, then run your pointer down the strings or tap them.</p>
     </div>
     <div class="harp" id="harp"><canvas aria-hidden="true"></canvas><div class="keys" id="keys" role="group" aria-label="Notes of raag Gunkali"></div></div>
-    <div class="wrap raag-f"><button class="btn" id="phrase">Play the scale</button><p id="raag-note">Sound is made in your browser. It is the raag itself, not a recording by the band.</p></div>
+    <div class="wrap raag-f"><button class="btn snd" id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="i-on" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.4a8 8 0 0 1 0 11.2"/><path class="i-off" d="m15.5 9.5 5 5m0-5-5 5"/></svg><span>Turn sound on</span></button><p id="raag-note">Turn it on and the scale plays until you turn it off. Your browser makes the sound. It is the raag itself, not a recording by the band.</p></div>
   </section>
 
   <section class="cs wrap" data-phase="dawn" aria-labelledby="cs-h">
@@ -143,6 +143,36 @@
         <p class="solo-t"><span id="solo-now">0:00</span> / <span id="solo-len">5:12</span></p>
         <p class="solo-m" id="solo-m" role="status"></p>
       </div>
+    </div>
+  </section>
+
+  <section class="book" id="book" data-phase="stage" aria-labelledby="book-h">
+    <canvas id="crowd" aria-hidden="true"></canvas>
+    <div class="wrap book-g">
+      <div class="book-l">
+        <h2 id="book-h">Book Kaavish</h2>
+        <p class="book-p">Tell them where and when. Your email goes straight to the person who handles that kind of show.</p>
+        <div class="tk-w" aria-hidden="true"><div class="tk"><i></i><i></i><div class="tk-f"><b>Kaavish</b><p class="tk-c" id="tk-c">Your city</p><p id="tk-d">Your date</p><p class="tk-to">To <span id="tk-to">Adil Awan</span></p></div></div></div>
+      </div>
+      <form class="book-f" id="book-f" autocomplete="on">
+        <fieldset><legend>What are you planning?</legend>
+          <label class="opt"><input type="radio" name="kind" value="local" checked><span><b>A concert in Pakistan</b><em>Adil Awan</em></span></label>
+          <label class="opt"><input type="radio" name="kind" value="abroad"><span><b>A concert abroad</b><em>Alena Peerzada</em></span></label>
+          <label class="opt"><input type="radio" name="kind" value="brand"><span><b>A brand collaboration</b><em>Ovais Suhail</em></span></label>
+        </fieldset>
+        <div class="two">
+          <label>City and country<input name="city" autocomplete="off" maxlength="80"></label>
+          <label>Date<input name="date" type="date"></label>
+        </div>
+        <div class="two">
+          <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
+          <label>Venue and audience size<input name="venue" autocomplete="off" maxlength="120"></label>
+        </div>
+        <label>Anything else<textarea name="more" rows="3" maxlength="1200"></textarea></label>
+        <div class="book-a"><a class="btn" id="bk-mail" href="mailto:adil@tdf.com.pk">Write the email</a><a class="lnk" id="bk-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=adil@tdf.com.pk" target="_blank" rel="noopener">Use Gmail</a><button class="lnk" id="bk-copy" type="button">Copy address</button></div>
+        <p class="book-s" id="bk-s" role="status">Opens your mail app with the message ready. Nothing is sent until you send it.</p>
+      </form>
+      <p class="book-n">Addresses are from the band’s own <a href="https://www.kaavish.com/contact" target="_blank" rel="noopener">contact page</a>, checked on 30 December 2026. This fan site takes no bookings and never sees your message.</p>
     </div>
   </section>
 </main>
