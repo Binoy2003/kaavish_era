@@ -18,7 +18,7 @@ if (!reduced) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 }
-const headH = () => $('.top').offsetHeight;
+const headH = () => $('.top').getBoundingClientRect().bottom + 8;
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || a.hash.startsWith('#song/')) return;
   const to = $(a.hash); if (!to || !lenis) return;
@@ -31,7 +31,24 @@ const seen = reduced ? null : new IntersectionObserver(es => es.filter(e => e.is
   e.target.style.setProperty('--d', `${Math.min(i, 5) * 90}ms`); e.target.classList.add('in'); seen.unobserve(e.target);
 }), { rootMargin: '0px 0px -8% 0px', threshold: .05 });
 function reveal(els) { if (seen) els.forEach(el => { el.classList.add('rv'); seen.observe(el); }); }
-reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, main h2:not(.vh), .raag-h p, .intro, .sec-h p, .solo-p'));
+if (!reduced) $$('main h2:not(.vh), .hero h1').forEach(h => { // headings rise word by word from behind a line
+  let n = 0;
+  [...h.childNodes].filter(x => x.nodeType === 3 && x.data.trim()).forEach(x => {
+    const f = document.createDocumentFragment();
+    x.data.split(/(\s+)/).forEach(w => { if (!w.trim()) return f.append(w); const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.textContent = w; i.style.setProperty('--i', n++); o.append(i); f.append(o); });
+    x.replaceWith(f);
+  });
+  h.classList.add('rise'); seen.observe(h);
+});
+reveal($$('.clips li, .cols p, .life-pic, .life dl > div, .shows li, .list li, .cs tbody tr, .raag-h p, .intro, .sec-h p, .solo-p, .solo-v, .solo-c, .out'));
+
+/* ---------- cards lean and catch the light under the pointer ---------- */
+if (matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', e => {
+  const c = e.target.closest?.('.btn, .lnk, .clip, .cover, .band-pic'); if (!c) return;
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  c.style.setProperty('--mx', `${x * 100}%`); c.style.setProperty('--my', `${y * 100}%`);
+  if (!reduced) { c.style.setProperty('--ry', `${(x - .5) * 9}deg`); c.style.setProperty('--rx', `${(.5 - y) * 9}deg`); }
+}, { passive: true });
 
 /* ---------- concerts: next and past sort themselves ---------- */
 const today = new Date().toLocaleDateString('en-CA');
@@ -64,7 +81,14 @@ const heroS = strings($('.strings'), { ys: [.5, .57, .64, .71, .78, .85], colour
 if (!reduced) {
   [0, 1, 2, 3, 4, 5].forEach(i => setTimeout(() => heroS.pluck(i, .3, 24), 350 + i * 110));
   gsap.from('.hero-pic', { opacity: 0, scale: 1.06, duration: 2.2, ease: 'power2.out' });
-  gsap.from('.hero-txt > *', { opacity: 0, y: 36, duration: 1.2, stagger: .12, delay: .3, ease: 'power3.out' });
+  gsap.from('.hero-txt > :not(h1)', { opacity: 0, y: 36, duration: 1.2, stagger: .12, delay: .3, ease: 'power3.out' });
+  gsap.fromTo('.sky i', { y: '62vh' }, { y: '-70vh', ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } }); // the sun comes up as you scroll
+  if (matchMedia('(hover: hover)').matches) { // the portrait shifts a little with the pointer
+    const px = gsap.quickTo('.hero-pic', 'x', { duration: 1.2, ease: 'power3' }), py = gsap.quickTo('.hero-pic', 'y', { duration: 1.2, ease: 'power3' });
+    $('.hero').addEventListener('pointermove', e => { px((.5 - e.clientX / innerWidth) * 26); py((.5 - e.clientY / innerHeight) * 14); }, { passive: true });
+  }
+  gsap.fromTo('.band-pic', { clipPath: 'inset(16% 20% 16% 20% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', ease: 'none', scrollTrigger: { trigger: '.duo', start: 'top 95%', end: 'top 25%', scrub: true } });
+  gsap.fromTo('.band-pic img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.duo', start: 'top 95%', end: 'top 15%', scrub: true } });
   const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.hero-pic img', { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: st });
   gsap.fromTo('.life figure img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.life-g', start: 'top bottom', end: 'bottom bottom', scrub: true } });
@@ -73,6 +97,10 @@ if (!reduced) {
   const lead = $('#lead'); lead.innerHTML = lead.textContent.split(' ').map(w => `<span>${bold(w)}</span>`).join(' ');
   gsap.fromTo('#lead span', { opacity: .28 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 48%', scrub: true } });
 }
+// covers drift at different speeds on wide screens
+gsap.matchMedia().add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+  $$('.covers .cover').forEach((a, i) => gsap.fromTo(a, { y: 26 + (i % 4) * 22 }, { y: -(i % 4) * 14, ease: 'none', scrollTrigger: { trigger: a.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+});
 // the years slide sideways on wide screens
 gsap.matchMedia().add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
   const tr = $('.tl-track'), dist = () => tr.scrollWidth - innerWidth;
@@ -146,7 +174,7 @@ dlg.addEventListener('close', () => {
 dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) close(); const p = e.target.closest('[data-play]'); if (p) { close(); dock(p.dataset.play); } });
 function route() {
   const s = location.hash.startsWith('#song/') && songs.find(x => x.id === location.hash.slice(6));
-  if (s) { open(songHTML(s)); document.title = `${s.t}: meaning and credits | Kaavish Era`; } else close();
+  if (s) { open(songHTML(s)); document.title = `${s.t} | Kaavish`; } else close();
 }
 addEventListener('hashchange', route); addEventListener('popstate', route); route();
 document.addEventListener('click', e => {

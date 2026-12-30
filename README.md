@@ -4,7 +4,7 @@ An unofficial fan archive of **Jaffer Zaidi** and **Kaavish**: every song, what 
 
 ### Live website: [kaavish-era.vercel.app](https://kaavish-era.vercel.app)
 
-[![Kaavish Era](public/og.jpg)](https://kaavish-era.vercel.app)
+[![Kaavish Era](public/share.jpg)](https://kaavish-era.vercel.app)
 
 **Kaavish** (Urdu: کاوش, "effort") is a contemporary semi-classical band from Karachi, Pakistan, formed in 1998 by **Jaffer Zaidi** (voice, piano) and **Maaz Maudood** (guitar). This project gathers their songs, credits, meanings, concerts and films in one place.
 
@@ -256,6 +256,12 @@ Built with [Vite](https://vite.dev/), [GSAP](https://gsap.com/) and [Lenis](http
 - [Apple Music catalogue, release dates](https://music.apple.com/us/artist/kaavish/1510298307)
 
 *Gunkali* is dated 2008 by streaming services and 15 January 2010 by the press of the time. This archive follows the press.
+
+## Pictures, name and icons
+
+- The portrait and the band artwork were enlarged on a computer with Real-ESRGAN (an AI upscaler). The portrait went from 402 × 497 to 3216 × 3976. Fine detail such as single hairs is the model's estimate, not extra detail from the camera.
+- `share.jpg` is the picture shown when the link is shared. `icon-*.png` and `apple-touch-icon.png` are the tab and home screen icons.
+- `site.webmanifest` sets the home screen name to **Kaavish** on Android, iPhone, iPad and Mac.
 
 ## Developer
 

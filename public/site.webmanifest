@@ -1,0 +1,28 @@
+{
+  "name": "Kaavish",
+  "short_name": "Kaavish",
+  "description": "An unofficial fan archive of Jaffer Zaidi and Kaavish: every song with its meaning and credits, the story from 1998 to today, concerts, films and new releases.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1216",
+  "theme_color": "#0e1216",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
